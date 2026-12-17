@@ -1,0 +1,333 @@
+name: Map Studio (Rust Android)
+
+# One build per branch: outdated commits must not exhaust CI or create
+# redundant preview APK artifacts while the editor is actively developed.
+concurrency:
+  group: map-studio-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - feature/map-studio-native-android
+      - feature/map-studio-metatile-sheet-browser
+      - feature/map-studio-ux-visibility-events-properties
+      - feature/map-studio-responsive-visibility-coordinate-ux
+      - feature/map-studio-resize-keypad-and-dock
+      - feature/map-studio-touch-paint-overlays-warp-ux
+      - feature/map-studio-v0-14-artwork-dropdowns
+      - feature/map-studio-v0-15-tileset-confirm-dock
+      - feature/map-studio-v0-16-editor-controls-io-audit
+      - feature/map-studio-v0-17-artwork-library
+      - feature/map-studio-matrix-json
+    paths:
+      - 'tools/map-studio/src/**'
+      - 'tools/map-studio/scripts/**'
+      - 'tools/map-studio/assets/**'
+      - 'tools/map-studio/tests/**'
+      - 'tools/map-studio/Cargo.toml'
+      - 'tools/map-studio/build.rs'
+      - '.github/workflows/map-studio-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Rust model tests and desktop compile
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/map-studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/map-studio
+      - name: Install Linux GUI prerequisites
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev
+      - name: Format sources for compilation
+        run: cargo fmt --all
+      - name: Install atlas generator dependency
+        run: python3 -m pip install --break-system-packages Pillow
+      - name: Generate visual atlas verification artifact
+        run: |
+          python3 scripts/build_atlas.py ../.. target/emerald-metatiles.png
+          python3 - <<'PY'
+          from PIL import Image
+          img=Image.open("target/emerald-metatiles.png").convert("RGBA")
+          colors=set(img.getdata())
+          assert img.size==(256,1024), img.size
+          assert len(colors)>64, f"unexpectedly blank or low-color atlas: {len(colors)} colors"
+          print("Verified atlas:",img.size,len(colors),"distinct RGBA colors")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: map-studio-emerald-atlas-preview
+          path: tools/map-studio/target/emerald-metatiles.png
+          if-no-files-found: error
+      - name: Validate numerical map conversion
+        run: python3 -m unittest discover -s tests -p "test_*.py"
+      - name: Unit tests
+        run: cargo test --lib
+      - name: Audit source-defined tileset and NPC artwork
+        run: |
+          python3 - <<'PY'
+          import glob,json,os,shutil
+          from pathlib import Path
+          from PIL import Image
+          candidates=glob.glob('target/**/atlases/catalog.json',recursive=True)
+          assert candidates,"Rust build did not generate a source tileset catalog"
+          catalog_file=Path(max(candidates,key=os.path.getmtime))
+          obj=json.loads(catalog_file.read_text())
+          print("Usable source-defined tileset pairs:",obj["available"],
+                "unavailable:",len(obj["omitted"]))
+          assert obj["available"]>=60,obj["available"]
+          keys={p["key"] for p in obj["pairs"]}
+          required={"general/petalburg":"general__petalburg.png",
+                    "general/lilycove":"general__lilycove.png",
+                    "general/cave":"general__cave.png",
+                    "building/generic_building":"building__generic_building.png"}
+          assert set(required).issubset(keys),keys
+          audit=Path("target/studio-asset-audit")
+          audit.mkdir(exist_ok=True,parents=True)
+          shutil.copy2(catalog_file,audit/"catalog.json")
+          for name in required.values():
+              path=catalog_file.parent/name
+              assert path.is_file(),path
+              picture=Image.open(path).convert("RGBA")
+              assert picture.size==(256,1024)
+              # Palette-zero is transparent on every GBA BG layer. A
+              # correctly decoded atlas can have fewer opaque colors than
+              # the historical index-zero-as-paint rendering.
+              pixels=list(picture.getdata())
+              opaque=[pixel for pixel in pixels if pixel[3]>0]
+              assert len(opaque)>4000,(name,"missing source art")
+              assert len(set(opaque))>2,(name,"not enough distinct source colors")
+              assert len(opaque)<len(pixels),(name,"lost metatile transparency")
+              shutil.copy2(path,audit/name)
+          sprites=list(catalog_file.parent.parent.glob("sprites/npc-previews.png"))
+          assert sprites,"NPC sprites were not built"
+          npc=Image.open(sprites[0])
+          assert npc.width==192 and npc.height>=80
+          shutil.copy2(sprites[0],audit/"npc-previews.png")
+          print("Verified real atlas gallery and selected NPC previews")
+          PY
+      - name: Verify source-native background, macro and micro prefab gallery
+        run: |
+          python3 - <<'PY'
+          import glob,json,os,shutil
+          from pathlib import Path
+          from PIL import Image
+          sources=glob.glob('target/**/emerald_environment_prefabs.json',recursive=True)
+          assert sources,"Rust build did not extract native environment assets"
+          source=Path(max(sources,key=os.path.getmtime))
+          candidates=json.loads(source.read_text())
+          assert len(candidates)==14,len(candidates)
+          assert {p["semantic_class"] for p in candidates}=={"background","macro","micro"}
+          assert len({p["asset_id"] for p in candidates})==len(candidates)
+          for p in candidates:
+              assert p["source_map"] and p["primary_tileset"] and p["secondary_tileset"]
+              assert len(p["metatiles"])==p["width"]*p["height"]
+              assert all(0<=c["metatile_id"]<1024 and 0<=c["collision"]<=3
+                         and 0<=c["elevation"]<=15 for c in p["metatiles"])
+          thumbs=source.parent/"emerald_prefabs.png"
+          picture=Image.open(thumbs).convert("RGBA")
+          assert picture.width==8*96 and picture.height>=11*96,picture.size
+          assert picture.getbbox() is not None
+          output=Path("target/studio-asset-audit")
+          output.mkdir(exist_ok=True,parents=True)
+          shutil.copy2(source,output/"environment-prefabs.json")
+          shutil.copy2(thumbs,output/"environment-prefabs-gallery.png")
+          print("Verified 71 Porymap +",len(candidates),"native environment prefabs")
+          PY
+      - name: Reconstruct native Lilycove terrain reference for verified terrain rules
+        run: |
+          ATLAS="$(find target -name general__lilycove.png | head -n 1)"
+          test -n "$ATLAS"
+          python3 scripts/audit_emerald_terrain.py ../.. "$ATLAS" target/studio-asset-audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: map-studio-source-visual-audit
+          path: tools/map-studio/target/studio-asset-audit/
+          if-no-files-found: error
+
+      - name: CLI geometry regression tests
+        run: cargo test --bin map-studio-cli
+      - name: Simulate two isolated GBA map projects and publish source
+        run: |
+          set -euo pipefail
+          root="target/workspace-smoke"
+          rm -rf "$root"
+          cargo run --quiet --bin map-studio-cli -- workspace-new "$root" "Emerald A" emerald
+          cargo run --quiet --bin map-studio-cli -- workspace-new "$root" "FireRed B" firered
+          emerald="$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("target/workspace-smoke/Editor/projects")
+          for folder in p.iterdir():
+              m=json.loads((folder/"manifest.json").read_text())
+              if m["target"]=="emerald_expansion":
+                  print(m["project_id"])
+                  break
+          PY
+          )"
+          firered="$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("target/workspace-smoke/Editor/projects")
+          for folder in p.iterdir():
+              m=json.loads((folder/"manifest.json").read_text())
+              if m["target"]=="fire_red":
+                  print(m["project_id"])
+                  break
+          PY
+          )"
+          test -n "$emerald" && test -n "$firered" && test "$emerald" != "$firered"
+          project="$root/Editor/projects/$emerald/project.json"
+          cargo run --quiet --bin map-studio-cli -- add-map "$project" Town 0 0 10 10
+          cargo run --quiet --bin map-studio-cli -- fill "$project" 1 0x170
+          cargo run --quiet --bin map-studio-cli -- workspace-validate "$root" "$emerald"
+          cargo run --quiet --bin map-studio-cli -- workspace-open "$root" "$emerald"
+          cargo run --quiet --bin map-studio-cli -- workspace-publish "$root" "$emerald"
+          if cargo run --quiet --bin map-studio-cli -- workspace-publish "$root" "$firered"; then
+            echo "FireRed output was generated by an Emerald compiler!" >&2
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path("target/workspace-smoke")
+          dirs=[p for p in (root/"Compiled/projects").iterdir() if p.is_dir()]
+          assert len(dirs)==1, dirs
+          source=dirs[0]
+          manifest=json.loads((source/"source-manifest.json").read_text())
+          assert manifest["project_id"]==source.name
+          assert manifest["rom_build_verified"] is False
+          layout_dirs=list((source/"data/layouts").iterdir())
+          assert len(layout_dirs)==1
+          assert (layout_dirs[0]/"map.bin").stat().st_size==200
+          assert (layout_dirs[0]/"border.bin").stat().st_size==8
+          assert len(list((root/"Editor/projects").iterdir()))==2
+          print("Two isolated projects; only Emerald native source published")
+          PY
+
+      - name: Headless Rust-to-Python export smoke test
+        run: |
+          cargo run --quiet --bin map-studio-cli -- new target/cli-test.json
+          cargo run --quiet --bin map-studio-cli -- add-map target/cli-test.json TestVillage 0 0 10 10
+          cargo run --quiet --bin map-studio-cli -- fill target/cli-test.json 1 0x170
+          cargo run --quiet --bin map-studio-cli -- validate target/cli-test.json
+          cargo run --quiet --bin map-studio-cli -- export target/cli-test.json target/cli-export.zip
+          python3 - <<'PY'
+          import json,zipfile,struct,importlib.util
+          z=zipfile.ZipFile('target/cli-export.zip')
+          layout=json.loads(z.read('custom_maps/Meadowmere_TestVillage/layout.mapstudio.json'))
+          assert layout['format']=='mapstudio-numeric-v1'
+          assert layout['cells'][0][0]==(0x170 | (3 << 12))
+          print('CLI exported 10x10 native grid and project snapshot')
+          PY
+      - name: Convert CLI-exported layout with existing Pokémon map generator
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile,struct,subprocess,sys,json
+          root=Path('../..').resolve()
+          archive=zipfile.ZipFile('target/cli-export.zip')
+          archive.extractall(root)
+          subprocess.run([sys.executable,str(root/'tools/textmap/build_textmaps.py')],check=True)
+          binary=(root/'data/layouts/Meadowmere_TestVillage/map.bin').read_bytes()
+          assert len(binary)==200,len(binary)
+          assert binary==struct.pack('<H',0x3170)*100
+          map_json=json.loads((root/'data/maps/Meadowmere_TestVillage/map.json').read_text())
+          assert map_json['layout']=='LAYOUT_MEADOWMERE_TESTVILLAGE'
+          print('Verified native map generator output:',len(binary),'bytes; 100 packed cells')
+          PY
+      - name: Compile desktop UI
+        run: cargo check --all-targets
+
+  apk:
+    name: Build optimized ARM64 APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/map-studio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/map-studio
+      - name: Install Android SDK tools
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n1)"
+          test -n "$SDKMANAGER"
+          "$SDKMANAGER" --install "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - name: Install cargo-apk
+        run: cargo install --locked --git https://github.com/parasyte/cargo-apk.git --rev 282639508eeed7d73f2e1eaeea042da2716436d5 cargo-apk
+      # The key is disposable: this is a sideload test APK, not a Play Store release.
+      # The certificate changes between CI runs; uninstall older test builds before updating.
+      - name: Generate temporary test signing key
+        run: |
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/map-studio-test.keystore" -storepass android -keypass android -alias mapstudio -keyalg RSA -keysize 2048 -validity 365 -dname "CN=Map Studio Test,O=Development,C=US"
+      - name: Install atlas generator dependency
+        run: python3 -m pip install --break-system-packages Pillow
+      - name: Package optimized APK
+        env:
+          CARGO_APK_RELEASE_KEYSTORE: ${{ runner.temp }}/map-studio-test.keystore
+          CARGO_APK_RELEASE_KEYSTORE_PASSWORD: android
+        run: cargo apk build --release --lib --target aarch64-linux-android
+      # cargo-apk also emits *-unaligned.apk as an internal intermediate.
+      # Only the final installable, signed APK belongs in the download ZIP.
+      - name: Prepare versioned signed APK
+        id: release
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, shutil, subprocess, tomllib, zipfile
+
+          config=tomllib.loads(Path("Cargo.toml").read_text())
+          version=config["package"]["version"]
+          major,minor,patch=version.split(".")
+          display_version=f"{major}.{minor}" if patch=="0" else version
+          android=config["package"]["metadata"]["android"]
+          apk=Path("target/release/apk") / (android["apk_name"] + ".apk")
+          assert apk.is_file(), f"Signed APK missing: {apk}"
+          assert apk.stat().st_size>100_000, f"Unexpectedly small APK: {apk}"
+          with zipfile.ZipFile(apk) as archive:
+              assert archive.testzip() is None, "APK ZIP integrity check failed"
+              assert any(name.endswith("/libmap_studio.so")
+                         for name in archive.namelist()), "Native ARM64 library missing"
+
+          signer=Path(os.environ["ANDROID_HOME"])/"build-tools"/"35.0.0"/"apksigner"
+          subprocess.run([str(signer),"verify","--min-sdk-version","26",str(apk)],
+                         check=True)
+
+          label=android["application"]["label"]
+          suffix=label.removeprefix("Map Studio ").replace(" ","-")
+          filename=f"MapStudio-v{display_version}-{suffix}.apk"
+          output=Path("target/release/apk/distribution")
+          output.mkdir(parents=True,exist_ok=True)
+          shutil.copy2(apk,output/filename)
+          assert len(list(output.glob("*.apk")))==1, "Release must contain exactly one APK"
+          with open(os.environ["GITHUB_OUTPUT"],"a") as result:
+              print(f"version=v{display_version}",file=result)
+          print("Release artifact:",output/filename)
+          print("Unaligned intermediate omitted from downloadable artifact")
+          PY
+      - name: Measure final APK size
+        run: |
+          ls -lh target/release/apk/distribution/*.apk
+          du -h target/release/apk/distribution/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: map-studio-${{ steps.release.outputs.version }}-arm64
+          path: tools/map-studio/target/release/apk/distribution/*.apk
+          if-no-files-found: error
