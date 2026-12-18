@@ -1,4 +1,4 @@
-# Diary 02 (logs 11 to 24)
+# Diary 02 (logs 11 to 25)
 
 The story of the project in order. Short on purpose. Dates are by session. For the routine, see `ONBOARDING.md`. Earlier history is in `diary01.md`.
 
@@ -60,7 +60,12 @@ The source imagery generator now consumes checked-in `data/layouts/layouts.json`
 
 **Validation:** GitHub Actions `42341487370` passed both jobs (Rust unit and CLI tests, image asset audit, numeric map generator conversion, desktop UI compile, optimized Android ARM64 APK package). The signed archive was ZIP CRC checked and Jar signature verified (ephemeral self-signed CI certificate); `MapStudio-v0.8-Spaces-Preview.apk` is **5,669,226 bytes**, SHA256 `e7bed2d53df5daf74de2f7b234ab0134fdb85605672eeb6339feaae1ae78a305`. Android package is `dev.despairarc.mapstudio.spacespreview`, standalone beside older builds with completely independent private autosave storage. Build artifacts also include an actual asset audit manifest and source rendered Town/Cave/Interior/NPC preview PNGs. **Still not tested physically on the owner's phone; full GBA ROM game-play, renderer priority parity, generic Android system file import and live GitHub synchronization remain unfinished.** Eight missing/incompatible source pairs and specialist assets are not falsely advertised as implemented. No native game-engine changes and no feature-branch merge occurred.
 
-## State (as of log 24)
+## Log 25: Portable weather query pilot (2026-12-18)
+The owner wants features to move between games. The isolated [weather pilot](../tools/atlas-core/README.md) tests a shared query with local adapters. Host and Thumb CPU checks passed. No engine or ladder status changed.
+
+## State (as of log 25)
+
+- Shared weather query tested outside the ROM. Gate A remains open.
 
 **Done**
 - Meadowmere natural environment design, down to 20 natural maps (`design/region-meadowmere.md`, `meadowmere-areas.md`, `meadowmere-places.md`, `meadowmere-interiors.md`, `meadowmere-maps-natural.md`).

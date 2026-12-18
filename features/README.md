@@ -62,3 +62,7 @@ One-liners.
 | [World time](world-time.md) | Doesn't revolve around the player | v1: in-game day and night | none |
 
 Older detailed designs live in `design/`. They are background, not commitments. `design/STATUS.md` still describes their status.
+
+## Portability tests
+
+[Weather query pilot](../tools/atlas-core/README.md) supports testing world conditions independently of the player. It confers no gameplay status on rare finds or hazards.
