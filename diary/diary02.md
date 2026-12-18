@@ -1,4 +1,4 @@
-# Diary 02 (logs 11 to 25)
+# Diary 02 (logs 11 to 26)
 
 The story of the project in order. Short on purpose. Dates are by session. For the routine, see `ONBOARDING.md`. Earlier history is in `diary01.md`.
 
@@ -63,7 +63,10 @@ The source imagery generator now consumes checked-in `data/layouts/layouts.json`
 ## Log 25: Portable weather query pilot (2026-12-18)
 The owner wants features to move between games. The isolated [weather pilot](../tools/atlas-core/README.md) tests a shared query with local adapters. Host and Thumb CPU checks passed. No engine or ladder status changed.
 
-## State (as of log 25)
+## Log 26: Atlas subsystem catalog (2026-12-18)
+The [subsystem explorer](../tools/atlas-core/README.md) inventories both forks. A shared host example exercises creature interaction with local map providers. No gameplay or ladder promotion.
+
+## State (as of log 26)
 
 - Shared weather query tested outside the ROM. Gate A remains open.
 

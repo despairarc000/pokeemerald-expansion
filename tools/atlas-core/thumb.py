@@ -7,16 +7,19 @@ from unicorn.arm_const import UC_ARM_REG_SP, UC_ARM_REG_LR, UC_ARM_REG_R0, UC_AR
 
 source = """
 #include "contract.h"
+#include "example.h"
 int test(unsigned seed) {
     struct AtlasConditions q = {seed, 7, 9, 128, 0, SKY_DEFER};
-    return Contract() ? -1 : AtlasWeather_Query(q);
+    struct AtlasObservation site = {seed, SKY_CLEAR, 1};
+    return Exercise(site) || Contract() ? -1 : AtlasWeather_Query(q);
 }
 """
 with tempfile.TemporaryDirectory() as tmp:
     out = Path(tmp)
     subprocess.run(["arm-none-eabi-gcc", "-mcpu=arm7tdmi", "-mthumb", "-Os",
+                    "-DATLAS_WORLD=1", "-DATLAS_CREATURE=1", "-DATLAS_LIFE=1", "-DATLAS_REGION=1",
                     "-ffreestanding", "-nostdlib", "-I", Path(__file__).resolve().parent,
-                    "-Wl,-Ttext=0x10000,-e,test", "-x", "c", "-", "-o", "test.elf", "-lgcc"],
+                    "-Wl,-Ttext=0x10000,-Tdata=0x14000,-e,test", "-x", "c", "-", "-o", "test.elf", "-lgcc"],
                    input=source, text=True, cwd=out, check=True)
     subprocess.run(["arm-none-eabi-objcopy", "-O", "binary", "test.elf", "test.bin"],
                    cwd=out, check=True)

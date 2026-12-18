@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas · Subsystem explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f3ed;color:#182f32;font:15px/1.5 system-ui,sans-serif}
+header{background:#0c3938;color:white;padding:28px 5vw;display:flex;justify-content:space-between;gap:20px;align-items:center}
+h1,h2,h3,p{margin:0 0 10px}h1{font:normal clamp(28px,4vw,46px) Georgia,serif}
+header p{color:#b6dfd7;margin:0}small,label,.label{font:600 12px monospace;letter-spacing:1px;text-transform:uppercase}
+header small{color:#eac670}main{padding:22px 5vw;max-width:1800px;margin:auto}
+input,select,button{font:inherit;border:1px solid #c8d2ce;padding:9px 12px;background:white;color:inherit;border-radius:6px;max-width:100%}
+button,select,summary{cursor:pointer}button:hover,button:focus-visible{background:#e2f1ed}
+button.primary{background:#11665c;color:white;border:0}button:disabled{opacity:.5;cursor:default}
+nav,.actions,.badges{display:flex;align-items:center;flex-wrap:wrap;gap:8px}nav{margin-bottom:15px}
+#search{flex:1;min-width:200px}article{display:grid;grid-template-columns:1.9fr 1fr;gap:20px}
+section,aside,details{background:white;border:1px solid #d7dcd8;border-radius:10px;overflow:hidden}
+section{max-height:72vh;overflow:auto}aside{padding:20px;align-self:start}
+.grid{display:grid;grid-template-columns:44px 1fr 22% 22%;text-align:left;align-items:center;gap:5px;width:100%;padding:12px;border-radius:0;border:none;border-bottom:1px solid #ecefec}
+.grid small{font-weight:400;color:#667875}.head{position:sticky;top:0;background:#e0ebe6;font-size:13px;font-weight:bold}
+.grid[aria-current=true]{background:#eef6f3;box-shadow:inset 4px 0 #168a78}
+.tag{padding:4px 8px;font-size:12px;font-weight:600;border-radius:5px;justify-self:start;background:#e5e9e9;color:#47565a}
+.Source,.Custom{background:#d7efe1;color:#12583f}.Custom,.Pilot,.Editor{background:#deecff;color:#204977}
+.Design,.Idea{background:#ede7f9;color:#6a467f}.Disabled,.Partial{background:#fff0cf;color:#815918}
+.Unmapped{background:none;color:#798789}a{color:#146659}a,code{overflow-wrap:anywhere}
+h3{font-size:15px;margin-top:17px}aside button{font-size:13px;padding:5px 8px}hr{border:0;border-top:1px solid #dde4df;margin:20px 0}
+#status{font-size:14px;margin:12px 0}.warning{color:#9a481d}details{margin-top:15px;padding:14px}
+#total{margin-right:auto}#detail{min-height:210px}#chips{max-height:10em;overflow:auto}
+@media(max-width:880px){article{display:block}section{max-height:43vh;margin-bottom:12px}main{padding:12px}header{display:block;padding:18px}.grid{grid-template-columns:30px 1fr 22% 22%;padding:10px 5px;font-size:13px}.head,.tag{font-size:11px;letter-spacing:0}.tag{padding:3px}nav>*{width:100%}}
+</style>
+<header><div><small>AtlasGBA &nbsp; / &nbsp; Engineering library</small><h1>Subsystem explorer</h1>
+<p>175 capabilities &nbsp; · &nbsp; 25 families &nbsp; · &nbsp; 2 games</p></div><div>Planning profile<br><select id="game" aria-label="Target game" style="color:#183830"></select></div></header>
+<main>
+<nav><input type="search" id="search" aria-label="Find a subsystem" placeholder="Search names, IDs, files or flags">
+<select id="family" aria-label="Family"><option value="">All families</option></select>
+<select id="state" aria-label="Evidence"><option value="">All evidence</option></select>
+<button id="diff">Differences only</button><button id="reset">Reset filters</button></nav>
+<div class="actions" style="margin-bottom:10px"><b id="total"></b><span>Source availability · runtime unverified</span></div>
+<article><section><div class="grid head"><span>ID</span><span>Capability</span><span>ArmenionCH2</span><span>despairarc000</span></div><div id="rows"></div></section>
+<aside><div id="detail"></div><hr><h2>Profile draft</h2><div id="chips" class="badges"></div>
+<div id="status" role="status"></div><div class="actions"><button id="save" class="primary">Export JSON</button><button id="clear">Clear draft</button></div>
+<p style="font-size:13px;margin-top:10px">Planning only. Exporting never edits a game. Drafts reset when you close the page.</p></aside></article>
+<details><summary>Reading the evidence and dependencies</summary><p>Source indicates inherited code. Custom indicates fork-specific code. Partial covers a narrower capability. Pilot runs outside the game. Editor is external. Disabled flags were off at inspection. Design and Idea are future options. Unmapped means no equivalent is indexed.</p>
+<p>Required edges are recommended planning dependencies. Optional edges never force selection. The profile includes prerequisites, with review IDs for unconfirmed capabilities. Review configuration, credits, permissions, hardware budgets and save behavior before integration. Linked snapshots predate the local pilot.</p></details>
+<details><summary>Toolbox</summary><ul id="tools"></ul></details>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id), all=data.systems, owners=Object.keys(data.snapshots);
+const byId=id=>all[id-1], number=n=>String(n).padStart(3,'0');
+const drafts=[new Set(),new Set()];
+let current=1, differences=false, plan;
+function add(parent,tag,label,cls=''){
+ const el=document.createElement(tag); el.textContent=label; el.className=cls; parent.append(el);return el;
+}
+function option(id,list){for(const value of list)$(id).add(new Option(value,value))}
+option('game',owners);option('family',new Set(all.map(r=>r.family)));
+option('state',[...new Set(all.flatMap(r=>r.states))].sort());
+data.tools.forEach(t=>add($('tools'),'li',t));
+function go(n){
+ for(const k of ['family','state','search'])$(k).value='';
+ differences=false;current=n;render(false);document.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'})}
+function links(parent,ids){
+ const box=add(parent,'div','','badges');
+ for(const n of ids)add(box,'button',number(n)+' '+byId(n).name).onclick=()=>go(n);
+ if(!ids.length)box.textContent='None';
+}
+function render(reset){
+ const index=$('game').selectedIndex, draft=drafts[index], query=$('search').value.trim().toLowerCase();
+ const list=all.filter(r=>(!differences||r.states[0]!==r.states[1])&&
+ (!$('family').value||r.family===$('family').value)&&(!$('state').value||r.states[index]===$('state').value)&&
+ [number(r.id),r.name,r.note,r.family,...r.flags,...r.paths].join(' ').toLowerCase().includes(query));
+ if(reset){$('rows').parentElement.scrollTop=0;current=list[0]?.id}
+ $('rows').replaceChildren();$('total').textContent=list.length+' of 175 systems';
+ $('diff').textContent=differences?'Show both':'Differences only';
+ for(const r of list){
+  const row=add($('rows'),'button','','grid');row.setAttribute('aria-current',r.id===current);
+  row.onclick=()=>{current=r.id;render(false)};
+  add(row,'small',number(r.id));add(row,'span',(draft.has(r.id)?'✓ ':'')+r.name);
+  for(const v of r.states)add(row,'span',v,'tag '+v);
+ }
+ const box=$('detail'), r=byId(current);box.replaceChildren();
+ if(!r)add(box,'p','No matches. Try resetting the filters.');
+ else{
+  add(box,'small',number(r.id)+' / '+r.family);add(box,'h2',r.name);
+  add(box,'p',owners[index]+' · '+r.states[index]);
+  if(r.note)add(box,'p',r.note);
+  for(const [group,ids] of Object.entries(data.pilot.examples))
+   if(ids.includes(r.id))add(box,'p','Sandbox '+data.pilot.release+' · '+group+' example only','tag Pilot');
+  add(box,'button',draft.has(r.id)?'Remove from draft':'+ Add to draft','primary').onclick=()=>{
+    draft.has(r.id)?draft.delete(r.id):draft.add(r.id);render(false)};
+  add(box,'h3','Requires');links(box,r.requires);
+  if(r.optional.length){add(box,'h3','Optional');links(box,r.optional)}
+  const users=all.filter(s=>s.requires.includes(r.id)).map(s=>s.id);
+  if(users.length){add(box,'h3','Used by');links(box,users)}
+  if(r.flags.length)add(box,'p',r.flags.join(' · '));
+  if(r.paths.length)add(box,'h3','Evidence');
+  for(const p of r.paths){
+    if(r.status==='pilot'){add(box,'code',p);continue}
+    const line=add(box,'div',''); add(line,'code',p+' ');
+    for(const owner of r.origin){
+     const a=add(line,'a',owner.slice(0,1).toUpperCase()+' ');
+     a.href='https://github.com/'+owner+'/pokeemerald-expansion/tree/'+data.snapshots[owner]+'/'+p;
+     a.target='_blank';a.rel='noopener';
+    }
+  }
+ }
+ const selected=[...draft].sort((a,b)=>a-b),ids=new Set();
+ function visit(id){if(ids.has(id))return;ids.add(id);byId(id).requires.forEach(visit)}
+ selected.forEach(visit);
+ const resolved=[...ids].sort((a,b)=>a-b),review=resolved.filter(n=>!['Source','Custom','Editor'].includes(byId(n).states[index]));
+ const conflict=data.exclusive.find(pair=>pair.every(n=>ids.has(n)));
+ plan={schema:1,kind:'planning',catalog:data.catalog,release:data.pilot.release,owner:owners[index],selected,resolved,review,snapshots:data.snapshots};
+ $('chips').replaceChildren();links($('chips'),selected);
+ $('status').className=conflict?'warning':'';
+ $('status').textContent=conflict?'Choose one visible spawn provider per area. Conflict '+conflict.join(' + '):
+ resolved.length+' including prerequisites · '+review.length+' need review';
+ if(review.length&&!conflict)links($('status'),review);
+ $('save').disabled=!!conflict||!selected.length;
+}
+for(const id of ['family','game','search','state'])$(id).oninput=()=>render(true);
+$('diff').onclick=()=>{differences=!differences;render(true)};
+$('reset').onclick=()=>{for(const k of ['family','search','state'])$(k).value='';differences=false;render(true)};
+$('clear').onclick=()=>{drafts[$('game').selectedIndex].clear();render(false)};
+$('save').onclick=()=>{
+ const a=document.createElement('a');a.download=plan.owner+'-plan.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)],{type:'application/json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render(false);
+</script></html>

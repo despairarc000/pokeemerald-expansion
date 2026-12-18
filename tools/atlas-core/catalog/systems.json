@@ -1,0 +1,3331 @@
+{
+  "schema": 1,
+  "snapshots": {
+    "ArmenionCH2": "b9a3fb0fd1421e2adfba392b19ff95b583245fd9",
+    "despairarc000": "85c00f15296d9af1feac72a52f947f0b12df6b32"
+  },
+  "exclusive": [
+    [
+      79,
+      81
+    ]
+  ],
+  "systems": [
+    {
+      "id": 1,
+      "name": "Game loop and frame processing",
+      "family": "Core engine",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/main.c"
+      ],
+      "requires": [],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 2,
+      "name": "Task scheduling",
+      "family": "Core engine",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/task.c"
+      ],
+      "requires": [
+        1
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 3,
+      "name": "Memory management",
+      "family": "Core engine",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/malloc.c"
+      ],
+      "requires": [],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 4,
+      "name": "Input and controls",
+      "family": "Core engine",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/main.c"
+      ],
+      "requires": [
+        1
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 5,
+      "name": "Random number generation",
+      "family": "Core engine",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/random.c"
+      ],
+      "requires": [],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 6,
+      "name": "Shared event notifications",
+      "family": "Core engine",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "pilot",
+      "paths": [
+        "tools/atlas-core/sandbox.h"
+      ],
+      "requires": [
+        1
+      ],
+      "optional": [],
+      "flags": [],
+      "note": "Portable callback with one sink. No background queue."
+    },
+    {
+      "id": 7,
+      "name": "Modular configuration and dependencies",
+      "family": "Core engine",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "pilot",
+      "paths": [
+        "tools/atlas-core/profile.h"
+      ],
+      "requires": [],
+      "optional": [],
+      "flags": [],
+      "note": "The standalone profile can be configured without altering ROM build settings."
+    },
+    {
+      "id": 8,
+      "name": "Real-time clock",
+      "family": "World time and calendar",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/rtc.c"
+      ],
+      "requires": [],
+      "optional": [],
+      "flags": [],
+      "note": "Decide how the authored clock relates to RTC before integration."
+    },
+    {
+      "id": 9,
+      "name": "Persistent simulation time",
+      "family": "World time and calendar",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_state.c"
+      ],
+      "requires": [
+        15
+      ],
+      "optional": [],
+      "flags": [],
+      "note": "Saved frames and seconds. Day length remains a game policy."
+    },
+    {
+      "id": 10,
+      "name": "Day and night cycle",
+      "family": "World time and calendar",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/datetime.c"
+      ],
+      "requires": [
+        8
+      ],
+      "optional": [
+        9
+      ],
+      "flags": [
+        "OW_ENABLE_DNS"
+      ],
+      "note": "Time-of-day palette tint is enabled. Time-specific encounter tables are separate."
+    },
+    {
+      "id": 11,
+      "name": "Calendar and dates",
+      "family": "World time and calendar",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        9
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 12,
+      "name": "Seasonal cycles",
+      "family": "World time and calendar",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        11
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 13,
+      "name": "Time-dependent world events",
+      "family": "World time and calendar",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "partial",
+      "paths": [
+        "src/time_events.c"
+      ],
+      "requires": [
+        8
+      ],
+      "optional": [],
+      "flags": [],
+      "note": "Native timed events do not provide full world simulation."
+    },
+    {
+      "id": 14,
+      "name": "Off-screen simulation and catch-up",
+      "family": "World time and calendar",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/world-time.md"
+      ],
+      "requires": [
+        9,
+        15
+      ],
+      "optional": [
+        20
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 15,
+      "name": "Native save and load",
+      "family": "Saving and persistence",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/save.c"
+      ],
+      "requires": [],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 16,
+      "name": "Checksums and integrity",
+      "family": "Saving and persistence",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/save.c"
+      ],
+      "requires": [
+        15
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 17,
+      "name": "World seed and generation version",
+      "family": "Saving and persistence",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_world.c"
+      ],
+      "requires": [
+        15
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 18,
+      "name": "Exploration history",
+      "family": "Saving and persistence",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_state.c"
+      ],
+      "requires": [
+        17
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 19,
+      "name": "Persistent world modifications",
+      "family": "Saving and persistence",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        15,
+        16
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 20,
+      "name": "Persistent individual identities",
+      "family": "Saving and persistence",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "partial",
+      "paths": [
+        "src/atlas_actor_identity.c",
+        "include/atlas_actor_identity.h"
+      ],
+      "requires": [
+        15
+      ],
+      "optional": [],
+      "flags": [],
+      "note": "Transient handles do not survive reload. The pilot tests a separate ID-bound memory record."
+    },
+    {
+      "id": 21,
+      "name": "Modular save migration",
+      "family": "Saving and persistence",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        16
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 22,
+      "name": "Tiles and metatiles",
+      "family": "Graphics and presentation",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/fieldmap.c"
+      ],
+      "requires": [
+        3
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 23,
+      "name": "Sprites and object rendering",
+      "family": "Graphics and presentation",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/sprite.c"
+      ],
+      "requires": [
+        3
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 24,
+      "name": "Palettes and lighting",
+      "family": "Graphics and presentation",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/palette.c"
+      ],
+      "requires": [],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 25,
+      "name": "Animation",
+      "family": "Graphics and presentation",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/pokemon_animation.c"
+      ],
+      "requires": [
+        23
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 26,
+      "name": "Particles and field effects",
+      "family": "Graphics and presentation",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/field_effect.c"
+      ],
+      "requires": [
+        23
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 27,
+      "name": "Camera and scrolling",
+      "family": "Graphics and presentation",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/field_camera.c"
+      ],
+      "requires": [
+        22
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 28,
+      "name": "Environmental visual variation",
+      "family": "Graphics and presentation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_tiles.c"
+      ],
+      "requires": [
+        22
+      ],
+      "optional": [
+        12
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 29,
+      "name": "Background music",
+      "family": "Audio",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/sound.c"
+      ],
+      "requires": [],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 30,
+      "name": "Sound effects",
+      "family": "Audio",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/sound.c"
+      ],
+      "requires": [],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 31,
+      "name": "Pokémon cries",
+      "family": "Audio",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/sound.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 32,
+      "name": "Environmental ambience",
+      "family": "Audio",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "partial",
+      "paths": [
+        "src/field_weather.c"
+      ],
+      "requires": [
+        30
+      ],
+      "optional": [],
+      "flags": [],
+      "note": "Weather effects supply some environmental audio."
+    },
+    {
+      "id": 33,
+      "name": "Dynamic biome music",
+      "family": "Audio",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        29
+      ],
+      "optional": [
+        57
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 34,
+      "name": "Directional wildlife sounds",
+      "family": "Audio",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        31,
+        93
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 35,
+      "name": "Adaptive danger music",
+      "family": "Audio",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/danger-and-hazards.md"
+      ],
+      "requires": [
+        29
+      ],
+      "optional": [
+        95
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 36,
+      "name": "Deterministic generation",
+      "family": "World generation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_plan.c"
+      ],
+      "requires": [
+        17
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 37,
+      "name": "Continents and oceans",
+      "family": "World generation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_plan.c"
+      ],
+      "requires": [
+        36
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 38,
+      "name": "Mountains and elevation",
+      "family": "World generation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_mountain.c"
+      ],
+      "requires": [
+        37
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 39,
+      "name": "Erosion and landforms",
+      "family": "World generation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_plan.c"
+      ],
+      "requires": [
+        38
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 40,
+      "name": "Chunk streaming",
+      "family": "World generation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_stream.c"
+      ],
+      "requires": [
+        36,
+        22
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 41,
+      "name": "Underground and cave generation",
+      "family": "World generation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        36
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 42,
+      "name": "Procedural settlements and roads",
+      "family": "World generation",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        36,
+        66
+      ],
+      "optional": [
+        48
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 43,
+      "name": "Rivers and drainage networks",
+      "family": "Geographic simulation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_water.c"
+      ],
+      "requires": [
+        38
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 44,
+      "name": "Lakes and inland waters",
+      "family": "Geographic simulation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_plan.c"
+      ],
+      "requires": [
+        38
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 45,
+      "name": "Coastlines and beaches",
+      "family": "Geographic simulation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_terrain.c",
+        "include/atlas_coast.h"
+      ],
+      "requires": [
+        37
+      ],
+      "optional": [],
+      "flags": [],
+      "note": "Coast shaping lives in terrain with coast helpers."
+    },
+    {
+      "id": 46,
+      "name": "Ocean depth and continental shelves",
+      "family": "Geographic simulation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_ocean.c"
+      ],
+      "requires": [
+        37
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 47,
+      "name": "Soil moisture and water availability",
+      "family": "Geographic simulation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_habitat.c"
+      ],
+      "requires": [
+        43
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 48,
+      "name": "Geographic region identification",
+      "family": "Geographic simulation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_region.c"
+      ],
+      "requires": [
+        37
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 49,
+      "name": "Geographic naming and place identity",
+      "family": "Geographic simulation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_place.c"
+      ],
+      "requires": [
+        48
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 50,
+      "name": "Temperature distribution",
+      "family": "Climate and weather",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_habitat.c"
+      ],
+      "requires": [
+        38
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 51,
+      "name": "Humidity and precipitation",
+      "family": "Climate and weather",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_climate.c"
+      ],
+      "requires": [
+        38
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 52,
+      "name": "Wind belts and rain shadows",
+      "family": "Climate and weather",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_climate.c"
+      ],
+      "requires": [
+        38
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 53,
+      "name": "Regional moving weather fronts",
+      "family": "Climate and weather",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_weather.c",
+        "src/atlas_world.c"
+      ],
+      "requires": [
+        9,
+        50,
+        51
+      ],
+      "optional": [
+        12
+      ],
+      "flags": [],
+      "note": "Use the regional provider for generated maps. Do not run a second forecast."
+    },
+    {
+      "id": 54,
+      "name": "Native weather rendering",
+      "family": "Climate and weather",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/field_weather.c"
+      ],
+      "requires": [
+        24
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 55,
+      "name": "Shared weather query",
+      "family": "Climate and weather",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "pilot",
+      "paths": [
+        "tools/atlas-core/weather.h"
+      ],
+      "requires": [
+        7
+      ],
+      "optional": [
+        53,
+        54
+      ],
+      "flags": [],
+      "note": "Reads existing conditions. Scripted or unknown states defer to the engine. The test forecast is never layered over regional fronts."
+    },
+    {
+      "id": 56,
+      "name": "Extreme weather and natural disasters",
+      "family": "Climate and weather",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/danger-and-hazards.md"
+      ],
+      "requires": [
+        55
+      ],
+      "optional": [
+        130
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 57,
+      "name": "Biome classification",
+      "family": "Biomes and vegetation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_terrain.c"
+      ],
+      "requires": [
+        50,
+        51
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 58,
+      "name": "Forests and groves",
+      "family": "Biomes and vegetation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_terrain.c"
+      ],
+      "requires": [
+        57
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 59,
+      "name": "Grass and ground vegetation",
+      "family": "Biomes and vegetation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_tiles.c"
+      ],
+      "requires": [
+        57
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 60,
+      "name": "Climate-based flowers and blooms",
+      "family": "Biomes and vegetation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_tiles.c"
+      ],
+      "requires": [
+        57
+      ],
+      "optional": [
+        12
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 61,
+      "name": "Snow and ice distribution",
+      "family": "Biomes and vegetation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_terrain.c"
+      ],
+      "requires": [
+        50
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 62,
+      "name": "Vegetation growth and regeneration",
+      "family": "Biomes and vegetation",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        9
+      ],
+      "optional": [
+        55
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 63,
+      "name": "Seasonal ecosystem transformation",
+      "family": "Biomes and vegetation",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        12,
+        62
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 64,
+      "name": "Handcrafted maps",
+      "family": "Maps and interaction",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/fieldmap.c"
+      ],
+      "requires": [
+        22
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 65,
+      "name": "Map connections and warps",
+      "family": "Maps and interaction",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/overworld.c"
+      ],
+      "requires": [
+        64
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 66,
+      "name": "Collision and elevation",
+      "family": "Maps and interaction",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/fieldmap.c"
+      ],
+      "requires": [
+        22
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 67,
+      "name": "Metatile behaviors",
+      "family": "Maps and interaction",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/metatile_behavior.c"
+      ],
+      "requires": [
+        22
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 68,
+      "name": "Interiors and exterior transitions",
+      "family": "Maps and interaction",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/field_door.c"
+      ],
+      "requires": [
+        65
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 69,
+      "name": "Transformable terrain",
+      "family": "Maps and interaction",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        67
+      ],
+      "optional": [
+        19
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 70,
+      "name": "Construction and environmental editing",
+      "family": "Maps and interaction",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        19,
+        69
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 71,
+      "name": "Species database through Generation IX",
+      "family": "Pokémon fundamentals",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/pokemon.c"
+      ],
+      "requires": [],
+      "optional": [],
+      "flags": [
+        "P_GEN_9_POKEMON"
+      ],
+      "note": ""
+    },
+    {
+      "id": 72,
+      "name": "Stats, IVs, EVs and natures",
+      "family": "Pokémon fundamentals",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/pokemon.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 73,
+      "name": "Types and abilities",
+      "family": "Pokémon fundamentals",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/pokemon.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 74,
+      "name": "Evolution and form changes",
+      "family": "Pokémon fundamentals",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/evolution_scene.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 75,
+      "name": "Experience and leveling",
+      "family": "Pokémon fundamentals",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/pokemon.c"
+      ],
+      "requires": [
+        72
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 76,
+      "name": "Moves and learnsets",
+      "family": "Pokémon fundamentals",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/pokemon.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 77,
+      "name": "Shininess, gender and individuality",
+      "family": "Pokémon fundamentals",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/pokemon.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 78,
+      "name": "Traditional random encounters",
+      "family": "Wild Pokémon spawning",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/wild_encounter.c"
+      ],
+      "requires": [
+        71,
+        5
+      ],
+      "optional": [],
+      "flags": [
+        "WE_VANILLA_RANDOM"
+      ],
+      "note": "Check random battle rules before combining with visible spawns."
+    },
+    {
+      "id": 79,
+      "name": "Expansion visible encounters",
+      "family": "Wild Pokémon spawning",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "disabled",
+      "paths": [
+        "src/wild_encounter_ow.c"
+      ],
+      "requires": [
+        71,
+        23
+      ],
+      "optional": [],
+      "flags": [
+        "WE_OW_ENCOUNTERS"
+      ],
+      "note": "Use one visible spawn owner in a given area. Conflicts with 081 there."
+    },
+    {
+      "id": 80,
+      "name": "Procedural habitat spawning",
+      "family": "Wild Pokémon spawning",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_pokemon.c"
+      ],
+      "requires": [
+        85,
+        71
+      ],
+      "optional": [
+        82,
+        83
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 81,
+      "name": "Visible wandering wildlife",
+      "family": "Wild Pokémon spawning",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_wildlife.c",
+        "src/overworld.c"
+      ],
+      "requires": [
+        80,
+        93,
+        23
+      ],
+      "optional": [
+        94
+      ],
+      "flags": [],
+      "note": "Up to three transient actors. No persistent population. Keep Expansion visible encounters off in the same area."
+    },
+    {
+      "id": 82,
+      "name": "Time-dependent encounters",
+      "family": "Wild Pokémon spawning",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "disabled",
+      "paths": [
+        "src/wild_encounter.c"
+      ],
+      "requires": [
+        10,
+        71
+      ],
+      "optional": [],
+      "flags": [
+        "OW_TIME_OF_DAY_ENCOUNTERS"
+      ],
+      "note": ""
+    },
+    {
+      "id": 83,
+      "name": "Weather-dependent encounters",
+      "family": "Wild Pokémon spawning",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/rare-finds.md"
+      ],
+      "requires": [
+        55,
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 84,
+      "name": "Rare and unique encounter conditions",
+      "family": "Wild Pokémon spawning",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/rare-finds.md"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [
+        83,
+        97
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 85,
+      "name": "Habitat suitability",
+      "family": "Pokémon ecology",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_pokemon.c"
+      ],
+      "requires": [
+        57
+      ],
+      "optional": [
+        55,
+        10
+      ],
+      "flags": [],
+      "note": "Native suitability uses generated terrain. The portable example only checks land access."
+    },
+    {
+      "id": 86,
+      "name": "Population simulation",
+      "family": "Pokémon ecology",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        85,
+        14
+      ],
+      "optional": [
+        87,
+        109
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 87,
+      "name": "Predator and prey relationships",
+      "family": "Pokémon ecology",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/wild-pokemon.md"
+      ],
+      "requires": [
+        86
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 88,
+      "name": "Food availability and consumption",
+      "family": "Pokémon ecology",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/survival-hunger.md"
+      ],
+      "requires": [
+        9
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 89,
+      "name": "Territorial behavior",
+      "family": "Pokémon ecology",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/wild-pokemon.md"
+      ],
+      "requires": [
+        94
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 90,
+      "name": "Migration and seasonal movement",
+      "family": "Pokémon ecology",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        86,
+        12
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 91,
+      "name": "Population recovery and ecological balance",
+      "family": "Pokémon ecology",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        86,
+        88
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 92,
+      "name": "Basic wandering and movement",
+      "family": "Creature behavior",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/event_object_movement.c"
+      ],
+      "requires": [
+        66
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 93,
+      "name": "Creature identity and runtime",
+      "family": "Creature behavior",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_actor_runtime.c"
+      ],
+      "requires": [
+        23
+      ],
+      "optional": [],
+      "flags": [],
+      "note": "Object events and sprites are limited. Release bindings on map changes."
+    },
+    {
+      "id": 94,
+      "name": "Passive, skittish and aggressive behavior",
+      "family": "Creature behavior",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/wild-pokemon.md"
+      ],
+      "requires": [
+        92
+      ],
+      "optional": [
+        95,
+        103,
+        101
+      ],
+      "flags": [],
+      "note": "Passive, skittish and territorial behavior are in the wild Pokémon ladder."
+    },
+    {
+      "id": 95,
+      "name": "Sight and threat detection",
+      "family": "Creature behavior",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "partial",
+      "paths": [
+        "src/trainer_see.c"
+      ],
+      "requires": [
+        66
+      ],
+      "optional": [],
+      "flags": [],
+      "note": "Existing trainer sight only. Hearing and creature threat detection need design."
+    },
+    {
+      "id": 96,
+      "name": "Goal-directed navigation",
+      "family": "Creature behavior",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        66,
+        92
+      ],
+      "optional": [
+        126
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 97,
+      "name": "Creature memory and recognition",
+      "family": "Creature behavior",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/notable-pokemon.md"
+      ],
+      "requires": [
+        20
+      ],
+      "optional": [
+        99
+      ],
+      "flags": [],
+      "note": "Pilot memory is an isolated example. No save sectors assigned."
+    },
+    {
+      "id": 98,
+      "name": "Group, herd and pack behavior",
+      "family": "Creature behavior",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        93,
+        96
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 99,
+      "name": "Friendship",
+      "family": "Companionship",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/pokemon.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 100,
+      "name": "Following Pokémon",
+      "family": "Companionship",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "disabled",
+      "paths": [
+        "src/follower_helper.c"
+      ],
+      "requires": [
+        71,
+        92
+      ],
+      "optional": [],
+      "flags": [
+        "OW_FOLLOWERS_ENABLED"
+      ],
+      "note": ""
+    },
+    {
+      "id": 101,
+      "name": "Feeding and food preferences",
+      "family": "Companionship",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/survival-hunger.md"
+      ],
+      "requires": [
+        71,
+        134
+      ],
+      "optional": [],
+      "flags": [],
+      "note": "Feeding in the pilot consumes a supplied resource only."
+    },
+    {
+      "id": 102,
+      "name": "Trust and bonding",
+      "family": "Companionship",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        99
+      ],
+      "optional": [
+        101
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 103,
+      "name": "Fear and aggression",
+      "family": "Companionship",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/wild-pokemon.md"
+      ],
+      "requires": [
+        94
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 104,
+      "name": "Befriending without battling",
+      "family": "Companionship",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        102
+      ],
+      "optional": [
+        97
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 105,
+      "name": "Individual relationship history",
+      "family": "Companionship",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/notable-pokemon.md"
+      ],
+      "requires": [
+        97,
+        102
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 106,
+      "name": "Daycare and breeding",
+      "family": "Breeding and lifecycle",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/daycare.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 107,
+      "name": "Egg generation and hatching",
+      "family": "Breeding and lifecycle",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/egg_hatch.c"
+      ],
+      "requires": [
+        106
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 108,
+      "name": "Genetic inheritance",
+      "family": "Breeding and lifecycle",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/daycare.c"
+      ],
+      "requires": [
+        106,
+        72
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 109,
+      "name": "Wild reproduction",
+      "family": "Breeding and lifecycle",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        86,
+        108
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 110,
+      "name": "Natural growth and maturation",
+      "family": "Breeding and lifecycle",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/notable-pokemon.md"
+      ],
+      "requires": [
+        20,
+        9
+      ],
+      "optional": [
+        74
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 111,
+      "name": "Injury and recovery",
+      "family": "Breeding and lifecycle",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/notable-pokemon.md"
+      ],
+      "requires": [
+        9
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 112,
+      "name": "Persistent family relationships",
+      "family": "Breeding and lifecycle",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        20,
+        108
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 113,
+      "name": "Turn-based combat",
+      "family": "Battle",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/battle_main.c"
+      ],
+      "requires": [
+        72,
+        73,
+        76
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 114,
+      "name": "Singles, doubles and multi battles",
+      "family": "Battle",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/battle_main.c"
+      ],
+      "requires": [
+        113
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 115,
+      "name": "Battle AI and trainer strategy",
+      "family": "Battle",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/battle_ai_main.c"
+      ],
+      "requires": [
+        113
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 116,
+      "name": "Status, damage and field conditions",
+      "family": "Battle",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/battle_util.c"
+      ],
+      "requires": [
+        113
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 117,
+      "name": "Mega Evolution, Z-Moves and Dynamax",
+      "family": "Battle",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/battle_util.c"
+      ],
+      "requires": [
+        113
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 118,
+      "name": "Capture and escape",
+      "family": "Battle",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/battle_script_commands.c"
+      ],
+      "requires": [
+        113
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 119,
+      "name": "Real-time overworld conflict",
+      "family": "Battle",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        92,
+        76
+      ],
+      "optional": [],
+      "flags": [],
+      "note": "Design exploration only. Existing combat remains turn-based."
+    },
+    {
+      "id": 120,
+      "name": "Walking, running and cycling",
+      "family": "Traversal",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/field_player_avatar.c",
+        "src/bike.c"
+      ],
+      "requires": [
+        66
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 121,
+      "name": "Surfing and diving",
+      "family": "Traversal",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/field_player_avatar.c"
+      ],
+      "requires": [
+        120
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 122,
+      "name": "Flying and fast travel",
+      "family": "Traversal",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/field_move.c"
+      ],
+      "requires": [
+        120
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 123,
+      "name": "Climbing and jumping",
+      "family": "Traversal",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/traversal.md"
+      ],
+      "requires": [
+        120
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 124,
+      "name": "Rideable Pokémon",
+      "family": "Traversal",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/traversal.md"
+      ],
+      "requires": [
+        120,
+        71
+      ],
+      "optional": [
+        102
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 125,
+      "name": "Free aerial exploration",
+      "family": "Traversal",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/traversal.md"
+      ],
+      "requires": [
+        124
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 126,
+      "name": "Terrain-dependent stamina costs",
+      "family": "Traversal",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/traversal.md"
+      ],
+      "requires": [
+        120,
+        129
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 127,
+      "name": "Hunger and nutrition",
+      "family": "Survival",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/survival-hunger.md"
+      ],
+      "requires": [
+        9,
+        134
+      ],
+      "optional": [
+        139
+      ],
+      "flags": [],
+      "note": "Use the approved clock policy before integrating survival."
+    },
+    {
+      "id": 128,
+      "name": "Thirst and hydration",
+      "family": "Survival",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        9
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 129,
+      "name": "Stamina and exhaustion",
+      "family": "Survival",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/traversal.md"
+      ],
+      "requires": [
+        127
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 130,
+      "name": "Environmental exposure",
+      "family": "Survival",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        55
+      ],
+      "optional": [
+        128
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 131,
+      "name": "Sleep and resting",
+      "family": "Survival",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        9
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 132,
+      "name": "Player injury and recovery",
+      "family": "Survival",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        9
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 133,
+      "name": "Fainting, rescue and continuity",
+      "family": "Survival",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/fainting.md"
+      ],
+      "requires": [
+        113
+      ],
+      "optional": [
+        143,
+        127
+      ],
+      "flags": [],
+      "note": "Authored design excludes game over. Keep recovery policy local."
+    },
+    {
+      "id": 134,
+      "name": "Bag and items",
+      "family": "Items and resources",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/item_menu.c"
+      ],
+      "requires": [],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 135,
+      "name": "Held items and equipment effects",
+      "family": "Items and resources",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/item.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 136,
+      "name": "Berry planting and harvesting",
+      "family": "Items and resources",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/berry.c"
+      ],
+      "requires": [
+        8
+      ],
+      "optional": [
+        55
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 137,
+      "name": "Advanced berry farming",
+      "family": "Items and resources",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "disabled",
+      "paths": [
+        "src/berry.c"
+      ],
+      "requires": [
+        136
+      ],
+      "optional": [],
+      "flags": [
+        "OW_BERRY_MUTATIONS",
+        "OW_BERRY_MOISTURE",
+        "OW_BERRY_MULCH_USAGE",
+        "OW_BERRY_WEEDS",
+        "OW_BERRY_PESTS"
+      ],
+      "note": "Check individual farming flags and time source."
+    },
+    {
+      "id": 138,
+      "name": "Fishing and gathering",
+      "family": "Items and resources",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/fishing.c"
+      ],
+      "requires": [
+        134
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 139,
+      "name": "Cooking and food preparation",
+      "family": "Items and resources",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/survival-hunger.md"
+      ],
+      "requires": [
+        134
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 140,
+      "name": "Materials and crafting",
+      "family": "Items and resources",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        134
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 141,
+      "name": "NPC movement and object events",
+      "family": "NPCs and social simulation",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/event_object_movement.c"
+      ],
+      "requires": [
+        92
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 142,
+      "name": "Dialogue and scripting",
+      "family": "NPCs and social simulation",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/script.c"
+      ],
+      "requires": [],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 143,
+      "name": "Daily schedules",
+      "family": "NPCs and social simulation",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/npc-life.md"
+      ],
+      "requires": [
+        9,
+        141
+      ],
+      "optional": [
+        55
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 144,
+      "name": "Occupations and needs",
+      "family": "NPCs and social simulation",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/npc-life.md"
+      ],
+      "requires": [
+        143
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 145,
+      "name": "Social relationships and reputation",
+      "family": "NPCs and social simulation",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/npc-life.md"
+      ],
+      "requires": [
+        141
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 146,
+      "name": "News, rumors and information sharing",
+      "family": "NPCs and social simulation",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "partial",
+      "paths": [
+        "src/tv.c"
+      ],
+      "requires": [
+        142
+      ],
+      "optional": [],
+      "flags": [],
+      "note": "TV and record mixing supply existing news mechanics."
+    },
+    {
+      "id": 147,
+      "name": "NPC travel and autonomous decisions",
+      "family": "NPCs and social simulation",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/npc-life.md"
+      ],
+      "requires": [
+        143,
+        96
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 148,
+      "name": "Currency and transactions",
+      "family": "Economy and settlements",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/money.c"
+      ],
+      "requires": [],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 149,
+      "name": "Shops and trading",
+      "family": "Economy and settlements",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/shop.c"
+      ],
+      "requires": [
+        148,
+        134
+      ],
+      "optional": [
+        150
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 150,
+      "name": "Dynamic prices and supply",
+      "family": "Economy and settlements",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        149
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 151,
+      "name": "Agriculture and production",
+      "family": "Economy and settlements",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        136
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 152,
+      "name": "Settlement resource management",
+      "family": "Economy and settlements",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        151
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 153,
+      "name": "Housing, decoration and secret bases",
+      "family": "Economy and settlements",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/secret_base.c",
+        "src/decoration.c"
+      ],
+      "requires": [
+        64
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 154,
+      "name": "Settlement growth",
+      "family": "Economy and settlements",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        152
+      ],
+      "optional": [
+        150
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 155,
+      "name": "Trainers and rematches",
+      "family": "Progression and activities",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/trainer_see.c"
+      ],
+      "requires": [
+        113
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 156,
+      "name": "Gyms, badges and leagues",
+      "family": "Progression and activities",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/gym_leader_rematch.c"
+      ],
+      "requires": [
+        155
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 157,
+      "name": "Optional trainer challenges",
+      "family": "Progression and activities",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/trainers.md"
+      ],
+      "requires": [
+        155,
+        142
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 158,
+      "name": "Environmental storytelling and discoveries",
+      "family": "Progression and activities",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "design",
+      "paths": [
+        "features/lore.md"
+      ],
+      "requires": [
+        64
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 159,
+      "name": "Legendary encounters and world events",
+      "family": "Progression and activities",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "partial",
+      "paths": [
+        "src/roamer.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": "Existing roamers are not autonomous world events."
+    },
+    {
+      "id": 160,
+      "name": "Contests, ribbons and minigames",
+      "family": "Progression and activities",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/contest.c",
+        "src/pokemon_jump.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 161,
+      "name": "Battle Frontier and challenge facilities",
+      "family": "Progression and activities",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/battle_frontier.c"
+      ],
+      "requires": [
+        113
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 162,
+      "name": "Party, storage and summary",
+      "family": "Interface and exploration",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/party_menu.c",
+        "src/pokemon_storage_system.c",
+        "src/pokemon_summary_screen.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 163,
+      "name": "Pokédex and species information",
+      "family": "Interface and exploration",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/pokedex.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 164,
+      "name": "PokéNav and regional navigation",
+      "family": "Interface and exploration",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/pokenav.c"
+      ],
+      "requires": [
+        64
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 165,
+      "name": "DexNav",
+      "family": "Interface and exploration",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "disabled",
+      "paths": [
+        "src/dexnav.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [
+        "DEXNAV_ENABLED"
+      ],
+      "note": ""
+    },
+    {
+      "id": 166,
+      "name": "Procedural map and zoom",
+      "family": "Interface and exploration",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_map.c"
+      ],
+      "requires": [
+        36
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 167,
+      "name": "Fog of war and discovery journal",
+      "family": "Interface and exploration",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "source",
+      "paths": [
+        "src/atlas_state.c"
+      ],
+      "requires": [
+        18,
+        166
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 168,
+      "name": "Survival and environment HUD",
+      "family": "Interface and exploration",
+      "origin": [],
+      "status": "idea",
+      "paths": [],
+      "requires": [
+        24
+      ],
+      "optional": [
+        55,
+        127
+      ],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 169,
+      "name": "Link battles, trades and Union Room",
+      "family": "Connectivity and development",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/link.c",
+        "src/trade.c",
+        "src/union_room.c"
+      ],
+      "requires": [
+        71
+      ],
+      "optional": [],
+      "flags": [],
+      "note": "Test protocol compatibility before connecting modified games."
+    },
+    {
+      "id": 170,
+      "name": "Record mixing and Mystery Gift",
+      "family": "Connectivity and development",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "src/record_mixing.c",
+        "src/mystery_gift.c"
+      ],
+      "requires": [
+        15
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 171,
+      "name": "World seed export and sharing",
+      "family": "Connectivity and development",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        17
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 172,
+      "name": "Cooperative shared-world exploration",
+      "family": "Connectivity and development",
+      "origin": [
+        "ArmenionCH2"
+      ],
+      "status": "design",
+      "paths": [
+        "docs/atlas/FULL_PLAN.md"
+      ],
+      "requires": [
+        171,
+        169
+      ],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 173,
+      "name": "Android Map Studio",
+      "family": "Connectivity and development",
+      "origin": [
+        "despairarc000"
+      ],
+      "status": "editor",
+      "paths": [
+        "tools/map-studio/README.md"
+      ],
+      "requires": [],
+      "optional": [
+        64
+      ],
+      "flags": [],
+      "note": "External Android editor. No dependency in the ROM."
+    },
+    {
+      "id": 174,
+      "name": "Automated tests and debugging",
+      "family": "Connectivity and development",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "source",
+      "paths": [
+        "test/battle",
+        "src/pokemon_sprite_visualizer.c"
+      ],
+      "requires": [],
+      "optional": [],
+      "flags": [],
+      "note": ""
+    },
+    {
+      "id": 175,
+      "name": "Cross-game compatibility verification",
+      "family": "Connectivity and development",
+      "origin": [
+        "ArmenionCH2",
+        "despairarc000"
+      ],
+      "status": "pilot",
+      "paths": [
+        "tools/atlas-core/verify.py"
+      ],
+      "requires": [
+        7
+      ],
+      "optional": [],
+      "flags": [],
+      "note": "Paired host verification and independent pins. No automatic deployment."
+    }
+  ],
+  "review": {
+    "credits": "Consult CREDITS.md in the source fork. Redistribution rights require review.",
+    "measurements": {
+      "rom": null,
+      "ram": null,
+      "stack": null,
+      "save": null,
+      "cycles": null
+    },
+    "gameplay": "Unverified",
+    "migration": "No game data migrated",
+    "removal": "Remove the draft selection and revalidate dependents. Do not remove native engine code."
+  },
+  "pilot": {
+    "release": "0.2.0",
+    "prior": "0.1.0",
+    "examples": {
+      "WORLD": [
+        6,
+        7,
+        9,
+        53,
+        55,
+        66
+      ],
+      "CREATURE": [
+        20,
+        94,
+        97,
+        101,
+        102
+      ],
+      "LIFE": [
+        127,
+        129,
+        143
+      ],
+      "REGION": [
+        86,
+        90,
+        150
+      ]
+    }
+  }
+}

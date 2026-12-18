@@ -65,4 +65,4 @@ Older detailed designs live in `design/`. They are background, not commitments. 
 
 ## Portability tests
 
-[Weather query pilot](../tools/atlas-core/README.md) supports testing world conditions independently of the player. It confers no gameplay status on rare finds or hazards.
+[Subsystem catalog and portable sandbox](../tools/atlas-core/README.md) supports testing world conditions independently of the player. It confers no gameplay status on rare finds or hazards.

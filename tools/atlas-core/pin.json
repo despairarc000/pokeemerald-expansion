@@ -1,5 +1,8 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "weather.h": "22f1340a2fc0e42f12562df13ff99b78bd33dfe2ba553ee42bcd45194a455b60",
-  "contract.h": "e06b5a1de567ca6b127ef12bb22a499f490cf7c6fcbac13ae7cca032dd7c2a10"
+  "contract.h": "e06b5a1de567ca6b127ef12bb22a499f490cf7c6fcbac13ae7cca032dd7c2a10",
+  "profile.h": "c18cd52faa34b150cd7590f7a6eef2b217a2e4ff08c2a1a402fa6c852f4d6b0d",
+  "sandbox.h": "326d722dfd89c954787639d60a51d7bb8819d780a910069cd42317272230ecd9",
+  "example.h": "36d97f630dafd6d7eef9e5f8ed41e9eeee5083c72eafa35cac394795153c8e2b"
 }
